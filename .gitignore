@@ -17,6 +17,8 @@ frontend/dist/
 # Local data
 data/database/*.db
 data/database/*.db-journal
+data/database/*.db-shm
+data/database/*.db-wal
 data/projects/*
 !data/projects/.gitkeep
 data/conversations/*

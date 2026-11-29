@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from ..memory import store
@@ -96,3 +96,29 @@ async def mkdir(body: CreateDirBody):
 @router.post("/search")
 async def search(body: SearchBody):
     return {"results": _guard(file_tools.search, _root(body.project_id), body.pattern)}
+
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+
+@router.post("/upload")
+async def upload(project_id: str = Form(...), path: str = Form(""), file: UploadFile = File(...)):
+    """Save an attached file inside the project workspace (default: uploads/)."""
+    root = _root(project_id)
+    original = Path(file.filename or "").name
+    if not original or original in (".", ".."):
+        raise HTTPException(400, "Invalid file name")
+    rel = path.strip() or f"uploads/{original}"
+    try:
+        dest = file_tools.resolve_in_root(root, rel)
+    except file_tools.PathSafetyError as exc:
+        raise HTTPException(400, str(exc))
+    if dest.is_dir():
+        dest = dest / original
+        rel = str(dest.relative_to(root))
+    data = await file.read()
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(400, f"File too large (max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB)")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    return {"path": rel, "size": len(data)}
