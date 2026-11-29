@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import {
-  AlertTriangle, Bot, PauseCircle, Play, RefreshCw, ShieldAlert,
-  Sparkles, User, FileCode2,
+  AlertTriangle, Bot, CheckCircle2, PauseCircle, Play, RefreshCw,
+  ShieldAlert, Sparkles, User, FileCode2,
 } from 'lucide-react'
 import Markdown from './Markdown.jsx'
 import { useStudio } from '../services/store'
@@ -89,6 +89,24 @@ function EventRow({ ev, onDecide }) {
       return (
         <div className="flex items-start gap-1.5 text-sm text-red-300 bg-red-950/40 rounded-lg px-2.5 py-1.5">
           <AlertTriangle size={13} className="mt-0.5 shrink-0" /> {ev.message}
+        </div>
+      )
+    case 'finish':
+      return (
+        <div className="rounded-xl border border-green-800/70 bg-ink-850 p-3 text-sm whitespace-pre-wrap">
+          <div className="flex items-center gap-1.5 text-green-400 text-xs uppercase tracking-wide mb-1">
+            <CheckCircle2 size={13} /> Done
+          </div>
+          {ev.summary}
+        </div>
+      )
+    case 'cancelled':
+      return (
+        <div className="rounded-xl border border-yellow-700/70 bg-ink-850 p-3 text-sm">
+          <div className="flex items-center gap-1.5 text-yellow-400 text-xs uppercase tracking-wide mb-1">
+            <PauseCircle size={13} /> Task cancelled
+          </div>
+          You can resume this task or send a new message.
         </div>
       )
     case 'info':

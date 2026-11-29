@@ -1,4 +1,5 @@
 import io
+import os
 import zipfile
 from pathlib import Path
 
@@ -64,7 +65,7 @@ async def download_zip(project_id: str):
     buffer = io.BytesIO()
     count = 0
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-        for dirpath, dirnames, filenames in root.walk():
+        for dirpath, dirnames, filenames in os.walk(root):
             dirnames[:] = sorted(d for d in dirnames if d not in file_tools.IGNORED_DIRS and not d.startswith("."))
             for name in sorted(filenames):
                 if name.endswith(".pyc") or name == ".DS_Store":

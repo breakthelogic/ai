@@ -170,6 +170,12 @@ export default function App() {
 
   // ---------- chat send / stream ----------
 
+  const detachStream = useCallback(() => {
+    wsRef.current?.close()
+    wsRef.current = null
+    setRunning(false)
+  }, [])
+
   const push = useCallback((ev) => {
     if (ev.type === 'plan') { setPlan(ev.steps || []); setStep(0) }
     if (ev.type === 'approval_required') setPendingApproval(ev)
@@ -281,12 +287,12 @@ export default function App() {
     view, mode, input, events, running, pendingApproval, plan, step, currentTask,
     attachments, filesOpen, newFileCount,
     setSidebarView, setBottomTab, setBottomOpen, setAgentPanelOpen,
-    setConversationId, setMessages, setSelectedProvider,
+    setConversationId, setConversations, setMessages, setSelectedProvider,
     setView, setMode, setInput, setEvents, setRunning, setPlan, setStep,
     setCurrentTask, setAttachments, setFilesOpen, setNewFileCount,
     notify, refreshTree, refreshProviders, refreshProjects, refreshConversations,
     openFile, closeTab, updateTab, saveTab, selectProject, createProject, setProject, setActiveTab,
-    send, stop, resume, approve,
+    send, stop, resume, approve, detachStream,
   }), [
     backendOk, projects, project, tree, tabs, activeTab, conversations, conversationId, messages,
     providers, selectedProvider, sidebarView, bottomTab, bottomOpen, agentPanelOpen, toast,
@@ -294,7 +300,7 @@ export default function App() {
     attachments, filesOpen, newFileCount,
     notify, refreshTree, refreshProviders, refreshProjects, refreshConversations,
     openFile, closeTab, updateTab, saveTab, selectProject, createProject,
-    send, stop, resume, approve,
+    send, stop, resume, approve, detachStream,
   ])
 
   return (

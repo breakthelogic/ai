@@ -1,5 +1,6 @@
 import TerminalPanel from '../terminal/TerminalPanel.jsx'
 import BrowserPanel from '../browser/BrowserPanel.jsx'
+import { useStudio } from '../services/store'
 
 const TABS = [
   { id: 'terminal', label: 'Terminal' },

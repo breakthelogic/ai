@@ -101,26 +101,26 @@ function ProjectPicker() {
 export default function Sidebar({ onOpenWorkspace }) {
   const {
     conversations, setConversations, conversationId, setConversationId,
-    setMessages, setEvents, setRunning, setCurrentTask, notify,
+    setMessages, setEvents, setCurrentTask, notify, detachStream,
   } = useStudio()
   const [renaming, setRenaming] = useState(null)
   const [renameValue, setRenameValue] = useState('')
 
   const newChat = () => {
+    detachStream()
     setConversationId(null)
     setMessages([])
     setEvents([])
-    setRunning(false)
     setCurrentTask(null)
   }
 
   const openConversation = async (id) => {
+    detachStream()
     try {
       const data = await api.getConversation(id)
       setConversationId(id)
       setMessages(data.messages)
       setEvents([])
-      setRunning(false)
       setCurrentTask(null)
     } catch (e) {
       notify(`Cannot open conversation: ${e.message}`, 'error')
