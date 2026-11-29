@@ -1,0 +1,29 @@
+# Secrets
+.env
+*.key
+config/secrets*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Local data
+data/database/*.db
+data/database/*.db-journal
+data/projects/*
+!data/projects/.gitkeep
+data/conversations/*
+!data/conversations/.gitkeep
+data/*.log
+logs/
+
+# OS / editor
+.DS_Store
+*.swp

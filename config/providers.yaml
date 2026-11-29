@@ -1,0 +1,94 @@
+# SAIKOT AI Studio — provider configuration (FREE-TIER ONLY)
+# ABSOLUTE RULE: no paid providers, no paid fallback. If a provider's free tier
+# ends, remove it here. The router only ever uses providers listed below.
+#
+# API keys are NEVER stored in this file. Put them in the .env file at the
+# project root (see .env.example). Keys stay in the local backend only.
+
+version: "0.1.0"
+
+settings:
+  request_timeout_seconds: 90
+  max_retries: 2
+  backoff_base_seconds: 1.5
+  circuit_cooldown_seconds: 300
+
+providers:
+  - id: gemini
+    name: Google Gemini (Free Tier)
+    kind: gemini
+    enabled: true
+    key_env: GEMINI_API_KEY
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    models:
+      - id: gemini-2.0-flash
+        context_window: 1048576
+      - id: gemini-2.0-flash-lite
+        context_window: 1048576
+    free_notes: >
+      Free tier via Google AI Studio key. No credit card required at the free
+      tier. Verify current limits before relying on it: rate limits apply and
+      free availability can change. If it starts requiring payment, disable it.
+
+  - id: groq
+    name: Groq (Free Plan)
+    kind: openai_compatible
+    enabled: true
+    key_env: GROQ_API_KEY
+    base_url: https://api.groq.com/openai/v1
+    models:
+      - id: llama-3.3-70b-versatile
+      - id: llama-3.1-8b-instant
+    free_notes: >
+      Free plan, no credit card required. Rate limits apply per model/day.
+
+  - id: openrouter
+    name: OpenRouter (Free Models)
+    kind: openai_compatible
+    enabled: true
+    key_env: OPENROUTER_API_KEY
+    base_url: https://openrouter.ai/api/v1
+    models:
+      - id: meta-llama/llama-3.3-70b-instruct:free
+      - id: deepseek/deepseek-chat-v3-0324:free
+      - id: qwen/qwen-2.5-72b-instruct:free
+    free_notes: >
+      Only ":free" model IDs are used. Free models have daily limits. Never add
+      a paid model to this list.
+
+  - id: mistral
+    name: Mistral (Free Access)
+    kind: openai_compatible
+    enabled: true
+    key_env: MISTRAL_API_KEY
+    base_url: https://api.mistral.ai/v1
+    models:
+      - id: mistral-small-latest
+      - id: open-mistral-nemo
+    free_notes: >
+      La Plateforme free experiment tier. Availability of the free tier can
+      change; verify before relying on it.
+
+  - id: sambanova
+    name: SambaNova (Free Tier)
+    kind: openai_compatible
+    enabled: true
+    key_env: SAMBANOVA_API_KEY
+    base_url: https://api.sambanova.ai/v1
+    models:
+      - id: Meta-Llama-3.3-70B-Instruct
+    free_notes: >
+      Free tier, rate limited. Verify terms before production reliance.
+
+  - id: ollama
+    name: Ollama (Local, always free)
+    kind: ollama
+    enabled: true
+    key_env: ""
+    base_url: http://127.0.0.1:11434
+    models:
+      - id: llama3.2:3b
+      - id: qwen2.5-coder:7b
+    free_notes: >
+      Runs 100% locally. No network cost, no quota. Recommended fallback when
+      hosted free tiers are exhausted. Small models fit 16 GB RAM.
