@@ -65,6 +65,12 @@ def list_conversations(project_id: str | None = None) -> list[dict]:
     return db.query("SELECT * FROM conversations ORDER BY updated_at DESC")
 
 
+def rename_conversation(cid: str, title: str) -> None:
+    db.execute(
+        "UPDATE conversations SET title=?, updated_at=? WHERE id=?", (title, db.now(), cid)
+    )
+
+
 def add_message(cid: str, role: str, content: str, meta: dict | None = None) -> dict:
     mid = db.new_id()
     now = db.now()

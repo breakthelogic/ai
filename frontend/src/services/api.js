@@ -29,6 +29,21 @@ export const api = {
   conversations: (projectId) => request(`/chat/conversations${projectId ? `?project_id=${projectId}` : ''}`),
   createConversation: (projectId, title) => request('/chat/conversations', 'POST', { project_id: projectId, title }),
   getConversation: (id) => request(`/chat/conversations/${id}`),
+  deleteConversation: (id) => request(`/chat/conversations/${id}`, 'DELETE'),
+  renameConversation: (id, title) => request(`/chat/conversations/${id}/rename`, 'POST', { title }),
+  checkpoint: (taskId) => request(`/agent/checkpoint/${taskId}`),
+  uploadFile: async (projectId, file) => {
+    const form = new FormData()
+    form.append('project_id', projectId)
+    form.append('file', file)
+    const res = await fetch('/api/files/upload', { method: 'POST', body: form })
+    let data
+    try { data = await res.json() } catch { data = {} }
+    if (!res.ok) throw new Error(data.detail || data.error || `HTTP ${res.status}`)
+    return data
+  },
+  zipUrl: (projectId) => `/api/projects/${projectId}/zip`,
+  siteUrl: (projectId, path = '') => `/api/preview/site/${projectId}${path ? `/${path}` : ''}`,
   runAgent: (projectId, instruction, conversationId, provider) =>
     request('/agent/run', 'POST', { project_id: projectId, instruction, conversation_id: conversationId, provider }),
   approve: (taskId, approved) => request('/agent/approve', 'POST', { task_id: taskId, approved }),

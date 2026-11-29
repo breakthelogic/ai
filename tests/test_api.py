@@ -62,3 +62,45 @@ def test_git_flow(client):
     assert r.json()["ok"] is True
     r = client.get(f"/api/git/status?project_id={pid}")
     assert r.json()["initialized"] is True
+
+
+def test_zip_download_and_upload(client):
+    r = client.post("/api/projects", json={"name": "zip-test"})
+    pid = r.json()["project"]["id"]
+    client.post("/api/files/write", json={"project_id": pid, "path": "site/index.html", "content": "<h1>hi</h1>"})
+
+    r = client.post("/api/files/upload", data={"project_id": pid}, files={"file": ("notes.txt", b"attached")})
+    assert r.status_code == 200
+    assert r.json()["path"] == "uploads/notes.txt"
+
+    r = client.get(f"/api/projects/{pid}/zip")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "application/zip"
+    import io
+    import zipfile
+    names = zipfile.ZipFile(io.BytesIO(r.content)).namelist()
+    assert "site/index.html" in names and "uploads/notes.txt" in names
+
+
+def test_site_preview_serving_and_traversal(client):
+    r = client.post("/api/projects", json={"name": "site-test"})
+    pid = r.json()["project"]["id"]
+    client.post("/api/files/write", json={"project_id": pid, "path": "index.html", "content": "<h1>ok</h1>"})
+
+    r = client.get(f"/api/preview/site/{pid}")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+
+    r = client.get(f"/api/preview/site/{pid}/../../etc/passwd")
+    assert r.status_code in (400, 404)
+
+    r = client.get(f"/api/preview/site/{pid}/missing.html")
+    assert r.status_code == 404
+
+
+def test_conversation_rename(client):
+    r = client.post("/api/chat/conversations", json={"title": "old"})
+    cid = r.json()["conversation"]["id"]
+    r = client.post(f"/api/chat/conversations/{cid}/rename", json={"title": "new title"})
+    assert r.json()["title"] == "new title"
+    r = client.get(f"/api/chat/conversations/{cid}")
+    assert r.json()["conversation"]["title"] == "new title"
