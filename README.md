@@ -17,6 +17,16 @@ This application has **no paid mode**. Every AI provider configured here is a fr
 - **Agent:** JSON-action autonomous loop with tools: plan, list/read/write/delete files, search, run commands (approval-gated)
 - **Providers:** Gemini free tier, Groq free plan, OpenRouter free models, Mistral free tier, SambaNova free tier, local Ollama — with automatic free-only fallback, rate-limit/quota detection, exponential backoff, cooldowns
 
+## Screenshots
+
+**Home — describe what you want to build:**
+
+![SAIKOT AI chat home](docs/screenshots/chat-home.png)
+
+**After a task — conversation with the generated-files drawer, ZIP download and site preview:**
+
+![SAIKOT AI chat with generated files](docs/screenshots/chat-with-files.png)
+
 ## Chat-first features
 
 - **Chatbot main interface**: large prompt input, streaming task progress, stop/resume controls, conversation history, new chat, rename/delete conversations
